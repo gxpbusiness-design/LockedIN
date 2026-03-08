@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-view="rounded" data-density="default">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>343LOCKEDIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+/* ── TOKENS ── */
+:root{
+  --font:-apple-system,'SF Pro Display',BlinkMacSystemFont,'Helvetica Neue',sans-serif;
+  --mono:'IBM Plex Mono','SF Mono',ui-monospace,monospace;
+  --c1:#1A56DB;
+  --c1-rgb:26,86,219;
+  --c1-l:#3B72F6;
+  --c1-d:rgba(26,86,219,.14);
+  --c1-glow:rgba(26,86,219,.20);
+  --c2:#00C9A7;
+  --c2-rgb:0,201,167;
+  --c2-d:rgba(0,201,167,.13);
+  --ease:cubic-bezier(.4,0,.2,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --ease-out:cubic-bezier(0,0,.2,1);
+  --r-card:0px; --r-pill:0px; --r-input:0px;
+}
+[data-view="rounded"]{--r-card:14px;--r-pill:999px;--r-input:10px;}
+[data-view="circular"]{--r-card:28px;--r-pill:999px;--r-input:999px;--r-modal-top:32px;--r-chip:999px;}
+[data-view="grid"]{--r-modal-top:0px;--r-chip:0px;}
+[data-view="rounded"]{--r-modal-top:20px;--r-chip:999px;}
+
+[data-density="compact"]{--pad:10px;--gap:8px;--font-s:11px;}
+[data-density="default"]{--pad:16px;--gap:14px;--font-s:12px;}
+[data-density="extended"]{--pad:22px;--gap:20px;--font-s:13px;}
+
+/* ── DARK THEME ── */
+[data-theme="dark"]{
+  --bg:#0C0C0E;
+  --bg2:#141416;
+  --bg3:#1C1C20;
+  --bg4:#242428;
+  --panel:#141416;
+  --text:#F2F2F4;
+  --text2:#A1A1AA;
+  --text3:#52525B;
+  --border:rgba(255,255,255,.07);
+  --border2:rgba(255,255,255,.14);
+  --hover:rgba(255,255,255,.04);
+  --shadow:0 4px 32px rgba(0,0,0,.6);
+  --invert:0;
+}
+/* ── LIGHT THEME ── */
+[data-theme="light"]{
+  --bg:#EEECEA;
+  --bg2:#F8F7F5;
+  --bg3:#E0DFDB;
+  --bg4:#D0CFCB;
+  --panel:#F8F7F5;
+  --text:#111111;
+  --text2:#3F3F46;
+  --text3:#8A8A93;
+  --border:rgba(0,0,0,.10);
+  --border2:rgba(0,0,0,.18);
+  --hover:rgba(0,0,0,.04);
+  --shadow:0 4px 24px rgba(0,0,0,.10);
+  --invert:1;
+}
+
+/* ── BASE ── */
+html,body{
+  height:100%;background:var(--bg);color:var(--text);
+  font-family:var(--font);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;
+  -webkit-tap-highlight-color:transparent;overflow:hidden;
+  touch-action:manipulation;
+}
+::selection{background:var(--c1);color:#fff;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--border2);}
+
+/* ── APP SHELL ── */
+#app{
+  display:flex;flex-direction:column;height:100dvh;
+  max-width:480px;margin:0 auto;position:relative;
+  background:var(--bg);
+}
+@media(min-width:900px){
+  body{display:flex;align-items:stretch;justify-content:center;background:var(--bg3);}
+  #app{border-left:1px solid var(--border2);border-right:1px solid var(--border2);box-shadow:0 0 80px rgba(0,0,0,.3);}
+}
+
+/* ── VIEWS ── */
+.view{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.view.active{display:flex;}
+
+/* ── TOP BAR ── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px 12px;
+  padding-top:calc(16px + env(safe-area-inset-top));
+  flex-shrink:0;
+  border-bottom:1px solid var(--border);
+}
+.topbar-logo{
+  font-family:var(--font);font-size:15px;font-weight:800;
+  letter-spacing:2px;text-transform:uppercase;color:var(--text);
+}
+.topbar-logo span{color:var(--c2);}
+.topbar-actions{display:flex;align-items:center;gap:12px;}
+
+/* ── THEME SLIDER ── */
+.theme-rail{
+  width:44px;height:24px;background:var(--bg4);
+  border:1px solid var(--border2);
+  border-radius:var(--r-pill);
+  position:relative;cursor:pointer;transition:.2s var(--ease);
+  flex-shrink:0;
+}
+.theme-rail::before{
+  content:'';position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:var(--r-pill);
+  background:var(--c2);transition:transform .25s var(--ease-spring);
+}
+[data-theme="light"] .theme-rail::before{transform:translateX(20px);}
+.theme-icon{font-size:10px;position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;}
+.theme-icon.moon{right:5px;}
+.theme-icon.sun{left:5px;}
+
+/* ── HOME VIEW ── */
+#view-home{position:relative;}
+.home-content{
+  flex:1;display:flex;flex-direction:column;
+  padding:0 16px 8px;overflow:hidden;
+}
+.sliders-section{
+  flex:1;display:flex;gap:12px;align-items:stretch;
+  padding:12px 0;min-height:0;
+}
+
+/* ── VERTICAL SLIDER ── */
+.vslider{
+  flex:1;position:relative;cursor:pointer;
+  display:flex;flex-direction:column;user-select:none;
+  -webkit-user-select:none;touch-action:none;
+}
+.vslider-track{
+  flex:1;position:relative;overflow:hidden;
+  background:var(--bg2);border:2px solid var(--text2);
+  border-radius:var(--r-card);
+  transition:border-color .2s var(--ease);
+  display:flex;flex-direction:column;
+}
+.vslider.dragging .vslider-track{border-color:var(--c1);}
+.vslider.task-slider.dragging .vslider-track{border-color:var(--c2);}
+
+/* Fill element */
+.vslider-fill{
+  position:absolute;bottom:0;left:0;right:0;
+  background:var(--c1);opacity:.15;
+  height:0;transition:opacity .2s;
+  pointer-events:none;
+}
+.vslider.task-slider .vslider-fill{background:var(--c2);}
+.vslider.dragging .vslider-fill{transition:none;}
+
+/* Top label */
+.vslider-label{
+  padding:16px 12px 12px;
+  font-family:var(--mono);font-size:10px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--text);position:relative;z-index:2;
+  transition:color .2s;
+}
+.vslider.dragging .vslider-label,
+.vslider.note-slider.dragging .vslider-label{color:var(--c1);}
+.vslider.task-slider.dragging .vslider-label{color:var(--c2);}
+
+.vslider-icon{
+  display:flex;align-items:center;justify-content:center;
+  flex:1;position:relative;z-index:2;
+  flex-direction:column;gap:6px;
+}
+.vslider-action-name{
+  font-family:var(--font);font-size:22px;font-weight:800;
+  letter-spacing:-0.5px;color:var(--text);
+  text-transform:uppercase;line-height:1;
+  transition:color .2s;
+}
+.vslider.dragging.note-slider .vslider-action-name{color:var(--c1);}
+.vslider.dragging.task-slider .vslider-action-name{color:var(--c2);}
+
+.vslider-arrows{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  opacity:.3;transition:opacity .3s;
+}
+.vslider.dragging .vslider-arrows{opacity:.7;}
+.vslider-arrows span{
+  display:block;width:20px;height:2px;
+  background:currentColor;transform:rotate(-45deg);
+  position:relative;
+}
+.vslider-arrows span::after{
+  content:'';position:absolute;width:20px;height:2px;
+  background:currentColor;transform:rotate(90deg);
+  left:7px;top:0;
+}
+
+/* SVG arrow indicator */
+.slide-arrows{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  margin-top:8px;
+}
+.slide-arrows svg{
+  opacity:.25;transition:opacity .15s;
+}
+.vslider.dragging .slide-arrows svg:nth-child(1){opacity:.6;animation:pulseA .5s .1s infinite alternate;}
+.vslider.dragging .slide-arrows svg:nth-child(2){opacity:.4;animation:pulseA .5s .2s infinite alternate;}
+.vslider.dragging .slide-arrows svg:nth-child(3){opacity:.25;animation:pulseA .5s .3s infinite alternate;}
+@keyframes pulseA{from{opacity:.2;}to{opacity:.7;}}
+
+/* Thumb */
+.vslider-thumb{
+  position:absolute;bottom:0;left:0;right:0;
+  height:72px;z-index:10;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  gap:6px;
+  background:var(--bg2);
+  border-top:2px solid var(--text2);
+  transition:background .2s, border-color .2s;
+}
+.vslider.dragging.note-slider .vslider-thumb{
+  background:var(--c1);border-color:var(--c1);
+}
+.vslider.dragging.task-slider .vslider-thumb{
+  background:var(--c2);border-color:var(--c2);
+}
+.thumb-text{
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;color:var(--text);
+  transition:color .2s;
+}
+.vslider.dragging .thumb-text{color:#fff;}
+
+/* Threshold flash */
+@keyframes flashTrigger{0%{background:var(--c1);}50%{background:var(--c1-l);}100%{background:var(--c1);}}
+.vslider.triggered .vslider-track{animation:flashTrigger .3s var(--ease);}
+
+/* Task slider: thumb at TOP, slides DOWN */
+.task-slider .vslider-thumb{
+  top:0;bottom:auto;
+  border-top:none;border-bottom:2px solid var(--text2);
+}
+.task-slider.dragging .vslider-thumb{border-bottom-color:var(--c2);}
+.task-slider .vslider-fill{top:0;bottom:auto;}
+.task-slider .slide-arrows{transform:scaleY(-1);}
+
+/* ── HORIZONTAL FOLDER SLIDER ── */
+.hslider{
+  position:relative;height:64px;flex-shrink:0;
+  cursor:pointer;user-select:none;-webkit-user-select:none;
+  touch-action:none;margin:0 0 10px;
+}
+.hslider-track{
+  position:relative;overflow:hidden;height:100%;
+  background:var(--bg2);border:2px solid var(--text2);
+  border-radius:var(--r-card);
+  transition:border-color .2s var(--ease);
+  display:flex;align-items:center;
+}
+.hslider.dragging .hslider-track{border-color:var(--c2);}
+.hslider-fill{
+  position:absolute;left:0;top:0;bottom:0;
+  width:0;
+  background:linear-gradient(90deg, var(--c1), var(--c2));
+  opacity:.22;
+  pointer-events:none;transition:opacity .2s;
+}
+.hslider.dragging .hslider-fill{transition:none;}
+/* Left label */
+.hslider-label{
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--text);position:relative;z-index:2;
+  padding:0 14px;white-space:nowrap;transition:color .2s;
+}
+.hslider.dragging .hslider-label{color:var(--c2);}
+/* Center name */
+.hslider-name{
+  flex:1;text-align:center;
+  font-family:var(--font);font-size:15px;font-weight:800;
+  letter-spacing:1px;text-transform:uppercase;
+  color:var(--text);position:relative;z-index:2;
+  transition:color .2s;
+}
+.hslider.dragging .hslider-name{color:var(--c2);}
+/* Right arrows (pointing right) */
+.hslider-arrows{
+  display:flex;align-items:center;gap:2px;
+  padding:0 10px;position:relative;z-index:2;
+}
+.hslider-arrows svg{opacity:.3;transition:opacity .15s;}
+.hslider.dragging .hslider-arrows svg:nth-child(1){opacity:.6;animation:pulseA .5s .1s infinite alternate;}
+.hslider.dragging .hslider-arrows svg:nth-child(2){opacity:.4;animation:pulseA .5s .2s infinite alternate;}
+.hslider.dragging .hslider-arrows svg:nth-child(3){opacity:.25;animation:pulseA .5s .3s infinite alternate;}
+/* Thumb (right side, slides left→right) */
+.hslider-thumb{
+  position:absolute;left:0;top:0;bottom:0;
+  width:72px;z-index:10;pointer-events:auto;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  background:var(--bg2);border-right:2px solid var(--text2);
+  transition:background .2s, border-color .2s;
+  flex-direction:column;
+}
+.hslider.dragging .hslider-thumb{background:linear-gradient(135deg,var(--c1),var(--c2));border-color:var(--c2);}
+.hslider-thumb-text{
+  font-family:var(--mono);font-size:7px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--text);transition:color .2s;writing-mode:vertical-rl;
+  text-orientation:mixed;transform:rotate(180deg);
+}
+.hslider.dragging .hslider-thumb-text{color:#fff;}
+/* Desktop buttons (when swipe=off) */
+.desktop-btns{display:none;flex-direction:column;gap:8px;padding:0 0 0;}
+.desk-btn{
+  width:100%;padding:18px;background:var(--bg2);border:2px solid var(--border2);
+  border-radius:var(--r-card);cursor:pointer;font-family:var(--font);
+  font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--text);transition:all .15s var(--ease);display:flex;align-items:center;gap:10px;
+}
+.desk-btn:hover{background:var(--bg3);border-color:var(--border2);}
+.desk-btn.note-btn:hover{border-color:var(--c1);color:var(--c1);}
+.desk-btn.task-btn:hover{border-color:var(--c2);color:var(--c2);}
+[data-swipe="off"] .sliders-section{display:none;}
+[data-swipe="off"] .desktop-btns{display:flex;}
+
+/* ── QUICK TASKS STRIP ── */
+.quick-strip{
+  border-top:1px solid var(--border);padding:10px 0 0;
+  flex-shrink:0;
+}
+.quick-strip-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:8px;
+}
+.strip-label{
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;color:var(--text3);
+}
+.strip-tasks{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;}
+.strip-tasks::-webkit-scrollbar{display:none;}
+.strip-task{
+  flex-shrink:0;padding:6px 10px;
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r-pill);
+  display:flex;align-items:center;gap:6px;cursor:pointer;
+  transition:all .15s;
+}
+.strip-task:hover{border-color:var(--border2);}
+.strip-task-dot{
+  width:6px;height:6px;border-radius:50%;flex-shrink:0;
+}
+.strip-task-text{
+  font-size:11px;color:var(--text2);white-space:nowrap;
+  font-family:var(--font);font-weight:500;max-width:120px;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.strip-empty{
+  font-family:var(--mono);font-size:10px;color:var(--text3);
+  padding:6px 0;
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  flex-shrink:0;padding:8px 20px;
+  padding-bottom:calc(8px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--border);
+  background:var(--bg);
+}
+.nav-pill{
+  display:flex;align-items:center;justify-content:space-around;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:999px;padding:6px 8px;
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 16px;border-radius:999px;cursor:pointer;
+  transition:all .15s var(--ease);flex:1;
+}
+.nav-item:hover{background:var(--hover);}
+.nav-item.active{background:var(--c1-d);}
+.nav-item svg{transition:all .15s;}
+.nav-item.active svg{stroke:var(--c1);}
+.nav-item-label{
+  font-family:var(--mono);font-size:8px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);
+  transition:color .15s;
+}
+.nav-item.active .nav-item-label{color:var(--c1);}
+
+/* ── MODALS ── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s var(--ease);
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-sheet{
+  width:100%;max-width:480px;background:var(--bg2);
+  border-top:2px solid var(--border2);border-radius:var(--r-modal-top,0) var(--r-modal-top,0) 0 0;
+  max-height:90dvh;overflow-y:auto;
+  transform:translateY(100%);transition:transform .3s var(--ease-spring);
+  padding-bottom:calc(24px + env(safe-area-inset-bottom));
+}
+.modal-overlay.open .modal-sheet{transform:translateY(0);}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 20px 16px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--bg2);z-index:5;
+}
+.modal-title{
+  font-family:var(--font);font-size:14px;font-weight:800;
+  letter-spacing:2px;text-transform:uppercase;
+}
+.modal-title.note-color{color:var(--c1);}
+.modal-title.task-color{color:var(--c2);}
+.modal-close{
+  width:32px;height:32px;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--r-card);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:.15s;
+}
+.modal-close:hover{background:var(--bg4);}
+.modal-body{padding:20px;}
+
+/* ── FORM ELEMENTS ── */
+.field{margin-bottom:16px;}
+.field-label{
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;color:var(--text3);
+  display:block;margin-bottom:6px;
+}
+.field-input{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--r-input);padding:12px 14px;
+  font-family:var(--font);font-size:14px;color:var(--text);
+  outline:none;transition:.15s;resize:none;
+}
+.field-input:focus{border-color:var(--c1);background:var(--bg2);}
+.field-input.task-input:focus{border-color:var(--c2);}
+.field-input::placeholder{color:var(--text3);}
+
+/* Category/group chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{
+  padding:6px 12px;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--r-chip,0);font-family:var(--mono);font-size:10px;
+  font-weight:500;letter-spacing:1px;text-transform:uppercase;
+  color:var(--text2);cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.chip:hover{border-color:var(--border2);background:var(--bg4);}
+.chip.selected.note-chip{border-color:var(--c1);color:var(--c1);background:var(--c1-d);}
+.chip.selected.task-chip{border-color:var(--c2);color:var(--c2);background:var(--c2-d);}
+.chip-add{cursor:pointer;border-style:dashed;}
+
+/* Due time grid */
+.due-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.due-opt{
+  padding:14px 12px;background:var(--bg3);border:2px solid var(--border2);
+  border-radius:var(--r-card);cursor:pointer;text-align:center;
+  transition:.15s;
+}
+.due-opt:hover{border-color:var(--border2);background:var(--bg4);}
+.due-opt.selected{border-color:var(--c2);background:var(--c2-d);}
+.due-opt-time{
+  font-family:var(--mono);font-size:13px;font-weight:600;
+  color:var(--text);display:block;margin-bottom:2px;
+}
+.due-opt.selected .due-opt-time{color:var(--c2);}
+.due-opt-label{
+  font-family:var(--mono);font-size:9px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--text3);
+}
+
+/* Submit buttons */
+.modal-submit{
+  width:100%;padding:16px;
+  background:var(--c1);border:none;border-radius:var(--r-card);
+  font-family:var(--font);font-size:12px;font-weight:800;
+  letter-spacing:3px;text-transform:uppercase;color:#fff;
+  cursor:pointer;margin-top:8px;transition:.15s;
+}
+.modal-submit:hover{opacity:.9;}
+.modal-submit.task-submit{background:var(--c2);color:#0C0C0E;}
+.modal-submit:active{transform:scale(.98);}
+
+/* ── NOTES VIEW ── */
+.view-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid var(--border);flex-shrink:0;
+  padding-top:calc(16px + env(safe-area-inset-top));
+}
+.view-title{
+  font-family:var(--font);font-size:15px;font-weight:800;
+  letter-spacing:2px;text-transform:uppercase;
+}
+.icon-btn{
+  width:36px;height:36px;background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--r-card);cursor:pointer;display:flex;align-items:center;
+  justify-content:center;transition:.15s;flex-shrink:0;
+}
+.icon-btn:hover{background:var(--bg3);}
+.icon-btn.accent{background:var(--c1-d);border-color:var(--c1);}
+.icon-btn.accent svg{stroke:var(--c1);}
+
+.scrollable{flex:1;overflow-y:auto;padding:16px 20px;}
+.scrollable::-webkit-scrollbar{width:3px;}
+.scrollable::-webkit-scrollbar-thumb{background:var(--border2);}
+
+/* Folder grid */
+.folders-section{margin-bottom:24px;}
+.section-label{
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;color:var(--c2);
+  margin-bottom:10px;
+}
+.folder-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.folder-card{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--r-card);padding:16px;cursor:pointer;
+  transition:.15s;position:relative;overflow:hidden;
+}
+.folder-card:hover{border-color:var(--c2);background:var(--bg3);}
+.folder-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--c2);opacity:0;transition:.15s;
+}
+.folder-card:hover::before{opacity:1;}
+.folder-card-icon{
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  letter-spacing:1px;margin-bottom:10px;display:inline-block;
+  color:var(--c1);background:var(--c1-d);
+  border:1px solid var(--c1);
+  padding:3px 7px;border-radius:var(--r-pill);
+}
+.folder-card-name{
+  font-family:var(--font);font-size:13px;font-weight:700;
+  color:var(--text);margin-bottom:3px;
+}
+.folder-card-count{
+  font-family:var(--mono);font-size:9px;color:var(--text3);
+  letter-spacing:1px;
+}
+.folder-card.new-folder{
+  border-style:dashed;background:transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:90px;
+}
+.folder-card.new-folder:hover{background:var(--bg2);border-style:solid;}
+.folder-card.new-folder span{
+  font-family:var(--mono);font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--text3);margin-top:6px;
+}
+
+/* ── NOTE SWIPE REVEAL ── */
+.note-swipe-wrapper{
+  position:relative;overflow:hidden;
+  border-radius:var(--r-card);margin-bottom:8px;
+}
+.note-actions{
+  position:absolute;right:0;top:0;bottom:0;
+  display:flex;align-items:stretch;
+  pointer-events:none;opacity:0;transition:opacity .15s;
+}
+.note-swipe-wrapper.revealed .note-actions{pointer-events:auto;opacity:1;}
+.note-action-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;width:72px;cursor:pointer;border:none;outline:none;
+  font-family:var(--mono);font-size:7px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;transition:.15s;
+}
+.note-action-btn.delete{background:#3A1A1A;color:#FF4444;}
+.note-action-btn.delete:hover{background:#FF4444;color:#fff;}
+.note-action-btn.duplicate{background:var(--bg3);color:var(--text2);}
+.note-action-btn.duplicate:hover{background:var(--bg4);color:var(--text);}
+.note-action-btn.edit{background:var(--c1-d);color:var(--c1);border-left:1px solid var(--c1);}
+.note-action-btn.edit:hover{background:var(--c1);color:#fff;}
+.note-card{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--r-card);padding:14px 16px;
+  cursor:pointer;transition:transform .25s var(--ease-spring), background .15s;
+  display:flex;flex-direction:column;gap:4px;
+  position:relative;z-index:1;user-select:none;
+  will-change:transform;
+}
+.note-card:hover{background:var(--bg3);}
+.note-swipe-wrapper.revealed .note-card{
+  transform:translateX(-216px);
+  border-color:var(--c1);
+}
+
+/* ── NOTE EDITOR (detail view) ── */
+.note-editor-title{
+  width:100%;background:none;border:none;outline:none;
+  font-family:var(--font);font-size:18px;font-weight:700;
+  color:var(--text);padding:16px 20px 10px;
+  border-bottom:1px solid var(--border);
+  resize:none;
+}
+.note-editor-body{
+  flex:1;width:100%;background:none;border:none;outline:none;
+  font-family:var(--font);font-size:14px;color:var(--text);
+  line-height:1.8;padding:16px 20px;resize:none;
+  overflow-y:auto;caret-color:var(--c1);
+}
+.note-editor-title::placeholder,.note-editor-body::placeholder{color:var(--text3);}
+
+.note-card-header{display:flex;align-items:center;justify-content:space-between;}
+.note-card-title{
+  font-family:var(--font);font-size:13px;font-weight:700;color:var(--text);
+}
+.note-card-cat{
+  font-family:var(--mono);font-size:8px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--c2);background:var(--c2-d);
+  padding:2px 7px;border-radius:var(--r-pill);
+}
+.note-card-preview{
+  font-size:12px;color:var(--text2);line-height:1.5;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+}
+.note-card-meta{
+  font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:2px;
+}
+.note-empty{
+  text-align:center;padding:40px 20px;
+  font-family:var(--mono);font-size:10px;
+  letter-spacing:2px;text-transform:uppercase;color:var(--text3);
+}
+
+/* ── TODO VIEW ── */
+.task-filters{
+  display:flex;gap:6px;padding:12px 20px;overflow-x:auto;flex-shrink:0;
+  border-bottom:1px solid var(--border);
+}
+.task-filters::-webkit-scrollbar{display:none;}
+.filter-chip{
+  padding:6px 14px;background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--r-pill);font-family:var(--mono);font-size:9px;
+  font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--text3);cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.filter-chip:hover{background:var(--bg3);}
+.filter-chip.active{background:var(--c2-d);border-color:var(--c2);color:var(--c2);}
+
+.task-item{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--r-card);padding:14px 16px;
+  margin-bottom:8px;display:flex;align-items:flex-start;gap:12px;
+  cursor:pointer;transition:.15s;
+}
+.task-item:hover{border-color:var(--border2);}
+.task-item.done{opacity:.4;}
+.task-item.done .task-text{text-decoration:line-through;}
+.task-check{
+  width:20px;height:20px;flex-shrink:0;border:2px solid var(--border2);
+  border-radius:var(--r-card);display:flex;align-items:center;justify-content:center;
+  transition:.15s;margin-top:1px;
+}
+.task-item.done .task-check{background:var(--c2);border-color:var(--c2);}
+.task-content{flex:1;min-width:0;}
+.task-text{
+  font-family:var(--font);font-size:13px;font-weight:600;
+  color:var(--text);margin-bottom:4px;line-height:1.4;
+}
+.task-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.task-group{
+  font-family:var(--mono);font-size:8px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;
+  padding:2px 7px;border-radius:var(--r-pill);
+  background:var(--bg3);color:var(--text3);
+}
+.task-due{
+  font-family:var(--mono);font-size:9px;color:var(--text3);
+  display:flex;align-items:center;gap:4px;
+}
+.due-dot{width:6px;height:6px;border-radius:50%;}
+.due-urgent{background:#FF4444;}
+.due-soon{background:#FF8C00;}
+.due-today{background:#FFD700;}
+.due-week{background:var(--c2);}
+.due-normal{background:var(--text3);}
+/* ── INLINE TASK INPUT ── */
+.task-inline-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;
+  background:var(--bg2);border:2px solid var(--c1);
+  border-radius:var(--r-card);margin-bottom:8px;
+  animation:slideUp .2s var(--ease-out) both;
+}
+.task-inline-check{
+  width:20px;height:20px;flex-shrink:0;border:2px solid var(--border2);
+  border-radius:var(--r-card);opacity:.4;
+}
+.task-inline-input{
+  flex:1;background:none;border:none;outline:none;
+  font-family:var(--font);font-size:13px;font-weight:500;
+  color:var(--text);caret-color:var(--c1);
+}
+.task-inline-input::placeholder{color:var(--text3);}
+.task-inline-hint{
+  font-family:var(--mono);font-size:8px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);
+  white-space:nowrap;flex-shrink:0;
+}
+  font-family:var(--mono);font-size:10px;
+  letter-spacing:2px;text-transform:uppercase;color:var(--text3);
+}
+
+/* ── SETTINGS VIEW ── */
+.settings-section{margin-bottom:28px;}
+.settings-title{
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  letter-spacing:2.5px;text-transform:uppercase;color:var(--text3);
+  margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+.setting-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid var(--border);gap:12px;
+}
+.setting-row:last-child{border-bottom:none;}
+.setting-info{}
+.setting-name{
+  font-family:var(--font);font-size:13px;font-weight:600;
+  color:var(--text);margin-bottom:2px;
+}
+.setting-desc{font-size:11px;color:var(--text3);}
+
+/* Toggle switch */
+.toggle-wrap{position:relative;width:44px;height:24px;flex-shrink:0;}
+.toggle-wrap input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-slider-ui{
+  position:absolute;inset:0;cursor:pointer;
+  background:var(--bg4);border:1px solid var(--border2);
+  border-radius:var(--r-pill);transition:.2s var(--ease);
+}
+.toggle-slider-ui::before{
+  content:'';position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:var(--r-pill);
+  background:var(--text3);transition:transform .25s var(--ease-spring), background .2s;
+}
+.toggle-wrap input:checked + .toggle-slider-ui{background:var(--c1-d);border-color:var(--c1);}
+.toggle-wrap input:checked + .toggle-slider-ui::before{transform:translateX(20px);background:var(--c1);}
+
+/* View mode cards */
+.view-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.view-card{
+  padding:12px 8px;background:var(--bg3);border:2px solid var(--border2);
+  border-radius:var(--r-card);cursor:pointer;text-align:center;transition:.15s;
+}
+.view-card:hover{background:var(--bg4);}
+.view-card.selected{border-color:var(--c1);}
+.view-card-preview{
+  width:32px;height:20px;margin:0 auto 6px;
+  background:var(--bg4);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+}
+.view-card-label{
+  font-family:var(--mono);font-size:8px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);
+}
+.view-card.selected .view-card-label{color:var(--c1);}
+
+/* Density cards */
+.density-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.density-card{
+  padding:12px 8px;background:var(--bg3);border:2px solid var(--border2);
+  border-radius:var(--r-card);cursor:pointer;text-align:center;transition:.15s;
+}
+.density-card:hover{background:var(--bg4);}
+.density-card.selected{border-color:var(--c1);}
+.density-card-label{
+  font-family:var(--mono);font-size:8px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);
+}
+.density-card.selected .density-card-label{color:var(--c1);}
+
+/* Font options */
+.font-options{display:flex;flex-direction:column;gap:6px;}
+.font-option{
+  padding:12px 14px;background:var(--bg3);border:2px solid var(--border2);
+  border-radius:var(--r-card);cursor:pointer;display:flex;align-items:center;
+  justify-content:space-between;transition:.15s;
+}
+.font-option:hover{background:var(--bg4);}
+.font-option.selected{border-color:var(--c1);}
+.font-option-name{font-size:16px;font-weight:600;color:var(--text);display:block;}
+.font-option-sub{font-size:11px;color:var(--text3);display:block;margin-top:1px;}
+.font-option-label{
+  font-family:var(--mono);font-size:8px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);
+}
+.font-option.selected .font-option-label{color:var(--c1);}
+
+/* Color swatches */
+.color-swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.swatch{
+  aspect-ratio:1;border-radius:var(--r-card);cursor:pointer;
+  border:3px solid transparent;transition:.15s;position:relative;
+}
+.swatch.selected::after{
+  content:'✓';position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:14px;font-weight:700;
+  text-shadow:0 1px 3px rgba(0,0,0,.5);
+}
+.swatch.selected{border-color:var(--text);}
+
+/* ── FOLDER DETAIL VIEW ── */
+#view-folder{display:none;}
+#view-folder.active{display:flex;}
+.folder-back{
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  padding:12px 20px;border-bottom:1px solid var(--border);flex-shrink:0;
+  padding-top:calc(12px + env(safe-area-inset-top));
+  transition:.15s;
+}
+.folder-back:hover{background:var(--hover);}
+.folder-back-label{
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;color:var(--text3);
+}
+.folder-back-name{
+  font-family:var(--font);font-size:14px;font-weight:700;
+  color:var(--text);
+}
+
+/* ── NEW FOLDER MODAL ── */
+#new-folder-modal .modal-title{color:var(--c1);}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:120px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--r-pill);padding:10px 20px;
+  font-family:var(--mono);font-size:10px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--text);z-index:500;
+  opacity:0;transition:opacity .2s, transform .2s var(--ease-spring);
+  white-space:nowrap;box-shadow:var(--shadow);
+  pointer-events:none;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── ANIMATIONS ── */
+@keyframes slideUp{from{transform:translateY(40px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.slide-up{animation:slideUp .4s var(--ease-out) both;}
+
+/* ── ACCENT COLORS ── */
+.c1{color:var(--c1);}
+.c2{color:var(--c2);}
+
+/* ── NOTE DETAIL ── */
+.note-detail-back{
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  padding:12px 20px;border-bottom:1px solid var(--border);flex-shrink:0;
+  padding-top:calc(12px + env(safe-area-inset-top));transition:.15s;
+}
+.note-detail-back:hover{background:var(--hover);}
+.note-detail-title{
+  flex:1;font-family:var(--font);font-size:15px;font-weight:700;
+  color:var(--text);padding:16px 20px;border-bottom:1px solid var(--border);
+}
+.note-detail-body{
+  flex:1;overflow-y:auto;padding:20px;
+  font-size:14px;color:var(--text);line-height:1.8;
+  white-space:pre-wrap;font-family:var(--font);
+}
+.note-detail-footer{
+  padding:12px 20px;border-top:1px solid var(--border);flex-shrink:0;
+  display:flex;align-items:center;gap:8px;
+}
+
+/* overscroll fix */
+.modal-sheet{-webkit-overflow-scrolling:touch;}
+</style>
+</head>
+<body>
+
+<div id="app" data-swipe="on">
+
+  <!-- ════════════════════════════════════════════
+       HOME VIEW
+  ════════════════════════════════════════════ -->
+  <div id="view-home" class="view active">
+    <div class="topbar">
+      <div class="topbar-logo">343<span>LOCKED</span>IN</div>
+      <div class="topbar-actions">
+        <div class="theme-rail" id="themeRail" onclick="toggleTheme()">
+          <span class="theme-icon moon">☽</span>
+          <span class="theme-icon sun">☀</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-content">
+      <!-- VERTICAL SLIDERS -->
+      <div class="sliders-section">
+
+        <!-- LEFT: ADD NOTE -->
+        <div class="vslider note-slider" id="noteSlider">
+          <div class="vslider-track">
+            <div class="vslider-fill" id="noteFill"></div>
+            <div class="vslider-label">ADD NOTE</div>
+            <div class="vslider-icon">
+              <div class="vslider-action-name">NOTE</div>
+              <div class="slide-arrows">
+                <svg width="16" height="10" fill="none" viewBox="0 0 16 10"><path d="M8 1L1 8M8 1l7 7" stroke="var(--c1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg width="16" height="10" fill="none" viewBox="0 0 16 10"><path d="M8 1L1 8M8 1l7 7" stroke="var(--c1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg width="16" height="10" fill="none" viewBox="0 0 16 10"><path d="M8 1L1 8M8 1l7 7" stroke="var(--c1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <div class="vslider-thumb" id="noteThumb">
+              <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="thumb-text">SLIDE UP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: ADD TASK -->
+        <div class="vslider task-slider" id="taskSlider">
+          <div class="vslider-track">
+            <div class="vslider-fill" id="taskFill" style="background:var(--c2);"></div>
+            <div class="vslider-thumb" id="taskThumb" style="">
+              <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="thumb-text">SLIDE DOWN</span>
+            </div>
+            <div class="vslider-icon" style="justify-content:flex-end;padding-bottom:20px;">
+              <div class="slide-arrows">
+                <svg width="16" height="10" fill="none" viewBox="0 0 16 10"><path d="M8 1L1 8M8 1l7 7" stroke="var(--c2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg width="16" height="10" fill="none" viewBox="0 0 16 10"><path d="M8 1L1 8M8 1l7 7" stroke="var(--c2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg width="16" height="10" fill="none" viewBox="0 0 16 10"><path d="M8 1L1 8M8 1l7 7" stroke="var(--c2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="vslider-action-name" id="taskSliderName">TASK</div>
+            </div>
+            <div class="vslider-label" style="padding-top:0;padding-bottom:16px;margin-top:auto;" id="taskSliderLabel">ADD TASK</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HORIZONTAL FOLDER SLIDER -->
+      <div class="hslider" id="folderSlider">
+        <div class="hslider-track">
+          <div class="hslider-fill" id="folderFill"></div>
+          <div class="hslider-thumb" id="folderThumb">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="hslider-name">NEW FOLDER</div>
+          <div class="hslider-arrows">
+            <svg width="8" height="14" fill="none" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" stroke="var(--c2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg width="8" height="14" fill="none" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" stroke="var(--c2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg width="8" height="14" fill="none" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" stroke="var(--c2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESKTOP BUTTONS (when swipe disabled) -->
+      <div class="desktop-btns">
+        <button class="desk-btn note-btn" onclick="openNoteModal()">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.8"/><polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          ADD A NOTE
+        </button>
+        <button class="desk-btn task-btn" onclick="openTaskModal()">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          ADD A TASK
+        </button>
+      </div>
+
+      <!-- QUICK STRIP -->
+      <div class="quick-strip">
+        <div class="quick-strip-header">
+          <span class="strip-label">ACTIVE TASKS</span>
+          <span class="strip-label" id="taskCount" style="color:var(--c2);">0</span>
+        </div>
+        <div class="strip-tasks" id="quickStrip">
+          <span class="strip-empty">NO ACTIVE TASKS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       NOTES VIEW
+  ════════════════════════════════════════════ -->
+  <div id="view-notes" class="view">
+    <div class="view-header" style="padding-top:calc(16px + env(safe-area-inset-top));">
+      <span class="view-title">NOTES</span>
+      <div style="display:flex;gap:8px;">
+        <button class="icon-btn" onclick="openNewFolderModal()" title="New Folder">
+          <svg width="15" height="15" fill="none" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><line x1="12" y1="11" x2="12" y2="17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="9" y1="14" x2="15" y2="14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn accent" onclick="openNoteModal()" title="Add Note">
+          <svg width="15" height="15" fill="none" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="scrollable" id="notesScrollable">
+      <div class="folders-section">
+        <div class="section-label">FOLDERS</div>
+        <div class="folder-grid" id="folderGrid">
+          <!-- filled by JS -->
+        </div>
+      </div>
+      <div>
+        <div class="section-label">ALL NOTES</div>
+        <div id="allNotesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       FOLDER DETAIL VIEW
+  ════════════════════════════════════════════ -->
+  <div id="view-folder" class="view">
+    <div class="folder-back" onclick="closeFolder()">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <div class="folder-back-label">NOTES</div>
+        <div class="folder-back-name" id="folderDetailName">Folder</div>
+      </div>
+    </div>
+    <div class="scrollable" id="folderNotesList"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       NOTE DETAIL VIEW (editor)
+  ════════════════════════════════════════════ -->
+  <div id="view-note-detail" class="view">
+    <div class="note-detail-back" onclick="closeNoteDetail()">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span style="font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text3);">BACK</span>
+      <span id="noteEditorSavedLabel" style="margin-left:auto;font-family:var(--mono);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--c2);opacity:0;transition:opacity .4s;">SAVED</span>
+    </div>
+    <textarea class="note-editor-title" id="noteEditorTitle" placeholder="Title..." rows="1" oninput="autoResizeTitle(this);noteEditorChanged()"></textarea>
+    <textarea class="note-editor-body" id="noteEditorBody" placeholder="Write something..." oninput="noteEditorChanged()"></textarea>
+    <div class="note-detail-footer">
+      <span id="noteEditorCat" class="note-card-cat" style="margin-right:auto;cursor:pointer;" onclick="openEditNoteCategory()" title="Change category"></span>
+      <span id="noteEditorDate" style="font-family:var(--mono);font-size:9px;color:var(--text3);"></span>
+      <button class="icon-btn" id="noteDeleteBtn" onclick="deleteCurrentNote()" style="border-color:rgba(255,60,60,.3);">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6" stroke="#ff4444" stroke-width="1.8" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6" stroke="#ff4444" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 11v6M14 11v6M9 6V4h6v2" stroke="#ff4444" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       TODO VIEW
+  ════════════════════════════════════════════ -->
+  <div id="view-todo" class="view">
+    <div class="view-header" style="padding-top:calc(16px + env(safe-area-inset-top));">
+      <span class="view-title">TASKS</span>
+      <button class="icon-btn accent" onclick="openTaskModal()" style="background:var(--c2-d);border-color:var(--c2);" title="Add Task">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19" stroke="var(--c2)" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="var(--c2)" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="task-filters" id="taskFilters">
+      <div class="filter-chip active" data-filter="all" onclick="filterTasks(this,'all')">ALL</div>
+      <div class="filter-chip" data-filter="urgent" onclick="filterTasks(this,'urgent')">URGENT</div>
+      <div class="filter-chip" data-filter="today" onclick="filterTasks(this,'today')">TODAY</div>
+      <div class="filter-chip" data-filter="week" onclick="filterTasks(this,'week')">THIS WEEK</div>
+      <div class="filter-chip" data-filter="done" onclick="filterTasks(this,'done')">DONE</div>
+    </div>
+    <div class="scrollable" id="taskList"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       SETTINGS VIEW
+  ════════════════════════════════════════════ -->
+  <div id="view-settings" class="view">
+    <div class="view-header" style="padding-top:calc(16px + env(safe-area-inset-top));">
+      <span class="view-title">SETTINGS</span>
+    </div>
+    <div class="scrollable">
+
+      <!-- APPEARANCE -->
+      <div class="settings-section">
+        <div class="settings-title">APPEARANCE</div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Theme</div>
+            <div class="setting-desc" id="settingThemeDesc">Dark Mode</div>
+          </div>
+          <label class="toggle-wrap">
+            <input type="checkbox" id="settingThemeToggle" onchange="settingsToggleTheme(this)">
+            <span class="toggle-slider-ui"></span>
+          </label>
+        </div>
+
+        <div class="setting-row" style="display:block;border-bottom:none;">
+          <div class="setting-name" style="margin-bottom:10px;">View Mode</div>
+          <div class="view-cards">
+            <div class="view-card" data-v="grid" onclick="setView('grid',this)">
+              <div class="view-card-preview" style="border-radius:0;"></div>
+              <div class="view-card-label">GRID</div>
+            </div>
+            <div class="view-card selected" data-v="rounded" onclick="setView('rounded',this)">
+              <div class="view-card-preview" style="border-radius:6px;"></div>
+              <div class="view-card-label">ROUNDED</div>
+            </div>
+            <div class="view-card" data-v="circular" onclick="setView('circular',this)">
+              <div class="view-card-preview" style="border-radius:50px;"></div>
+              <div class="view-card-label">CIRCULAR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DENSITY -->
+      <div class="settings-section">
+        <div class="settings-title">DENSITY</div>
+        <div class="density-cards">
+          <div class="density-card" data-d="compact" onclick="setDensity('compact',this)">
+            <div class="density-card-label">COMPACT</div>
+          </div>
+          <div class="density-card selected" data-d="default" onclick="setDensity('default',this)">
+            <div class="density-card-label">DEFAULT</div>
+          </div>
+          <div class="density-card" data-d="extended" onclick="setDensity('extended',this)">
+            <div class="density-card-label">EXTENDED</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FONT -->
+      <div class="settings-section">
+        <div class="settings-title">FONT</div>
+        <div class="font-options" id="fontOptions">
+          <!-- built by JS -->
+        </div>
+      </div>
+
+      <!-- ACCENT COLOR -->
+      <div class="settings-section">
+        <div class="settings-title">ACCENT COLOR</div>
+        <div class="color-swatches" id="colorSwatches"></div>
+        <div style="margin-top:12px;">
+          <div class="settings-title" style="margin-bottom:8px;">COMPLEMENT COLOR</div>
+          <div class="color-swatches" id="colorSwatches2"></div>
+        </div>
+      </div>
+
+      <!-- INTERACTION -->
+      <div class="settings-section">
+        <div class="settings-title">INTERACTION</div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Swipe Mode</div>
+            <div class="setting-desc">Use slide-up gestures on home screen</div>
+          </div>
+          <label class="toggle-wrap">
+            <input type="checkbox" id="swipeModeToggle" checked onchange="toggleSwipeMode(this)">
+            <span class="toggle-slider-ui"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- DATA -->
+      <div class="settings-section">
+        <div class="settings-title">DATA</div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Clear All Data</div>
+            <div class="setting-desc">Remove all notes and tasks</div>
+          </div>
+          <button class="icon-btn" onclick="clearAllData()" style="border-color:rgba(255,60,60,.3);flex-shrink:0;">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6" stroke="#ff4444" stroke-width="1.8" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6" stroke="#ff4444" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       BOTTOM NAV
+  ════════════════════════════════════════════ -->
+  <div class="bottom-nav">
+    <div class="nav-pill">
+      <div class="nav-item active" data-nav="home" onclick="switchView('home',this)">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linecap="round" stroke-linejoin="round"/><polyline points="9 22 9 12 15 12 15 22" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="nav-item-label">HOME</span>
+      </div>
+      <div class="nav-item" data-nav="notes" onclick="switchView('notes',this)">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke-linecap="round" stroke-linejoin="round"/><polyline points="14 2 14 8 20 8" stroke-linecap="round" stroke-linejoin="round"/><line x1="16" y1="13" x2="8" y2="13" stroke-linecap="round"/><line x1="16" y1="17" x2="8" y2="17" stroke-linecap="round"/><polyline points="10 9 9 9 8 9" stroke-linecap="round"/></svg>
+        <span class="nav-item-label">NOTES</span>
+      </div>
+      <div class="nav-item" data-nav="todo" onclick="switchView('todo',this)">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round"/></svg>
+        <span class="nav-item-label">TODO</span>
+      </div>
+      <div class="nav-item" data-nav="settings" onclick="switchView('settings',this)">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="nav-item-label">SETTINGS</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+
+<!-- ════════════════════════════════════════════
+     NOTE MODAL
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="noteModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span class="modal-title note-color">+ ADD NOTE</span>
+      <button class="modal-close" onclick="closeModal('noteModal')">
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">NOTE TITLE</label>
+        <input class="field-input" id="noteTitle" type="text" placeholder="What's on your mind?" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="field-label">CONTENT</label>
+        <textarea class="field-input" id="noteContent" rows="5" placeholder="Freestream your thoughts..."></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label">CATEGORY / FOLDER</label>
+        <div class="chips" id="noteCategoryChips">
+          <!-- filled by JS -->
+        </div>
+        <input class="field-input" id="noteNewCategory" type="text" placeholder="+ New category" style="margin-top:8px;" autocomplete="off">
+      </div>
+      <button class="modal-submit" onclick="saveNote()">SAVE NOTE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     TASK MODAL
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span class="modal-title task-color">+ ADD TASK</span>
+      <button class="modal-close" onclick="closeModal('taskModal')">
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">TASK</label>
+        <textarea class="field-input task-input" id="taskText" rows="3" placeholder="What needs to be done?"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label">GROUP</label>
+        <div class="chips" id="taskGroupChips">
+          <!-- filled by JS -->
+        </div>
+        <input class="field-input task-input" id="taskNewGroup" type="text" placeholder="+ New group" style="margin-top:8px;" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="field-label">DUE</label>
+        <div class="due-grid">
+          <div class="due-opt" data-due="10min" onclick="selectDue(this)">
+            <span class="due-opt-time">10 MIN</span>
+            <span class="due-opt-label">URGENT</span>
+          </div>
+          <div class="due-opt" data-due="30min" onclick="selectDue(this)">
+            <span class="due-opt-time">30 MIN</span>
+            <span class="due-opt-label">SOON</span>
+          </div>
+          <div class="due-opt" data-due="1hour" onclick="selectDue(this)">
+            <span class="due-opt-time">1 HOUR</span>
+            <span class="due-opt-label">LATER</span>
+          </div>
+          <div class="due-opt" data-due="today" onclick="selectDue(this)">
+            <span class="due-opt-time">11:59 PM</span>
+            <span class="due-opt-label">END OF DAY</span>
+          </div>
+          <div class="due-opt" style="grid-column:1/-1;" data-due="week" onclick="selectDue(this)">
+            <span class="due-opt-time">FRI 1:00 PM</span>
+            <span class="due-opt-label">END OF WORK WEEK</span>
+          </div>
+        </div>
+      </div>
+      <button class="modal-submit task-submit" onclick="saveTask()">ADD TASK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     NEW FOLDER MODAL
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="newFolderModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span class="modal-title note-color">NEW FOLDER</span>
+      <button class="modal-close" onclick="closeModal('newFolderModal')">
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label">FOLDER NAME</label>
+        <input class="field-input" id="folderName" type="text" placeholder="e.g. Work, Ideas, Personal...">
+      </div>
+      <div class="field">
+        <label class="field-label">ICON</label>
+        <div class="chips" id="folderIconChips" style="gap:8px;">
+          <span class="chip" data-icon="01" onclick="selectFolderIcon(this)" style="padding:8px 14px;font-weight:700;">01</span>
+          <span class="chip" data-icon="WK" onclick="selectFolderIcon(this)" style="padding:8px 14px;font-weight:700;">WK</span>
+          <span class="chip" data-icon="PR" onclick="selectFolderIcon(this)" style="padding:8px 14px;font-weight:700;">PR</span>
+          <span class="chip" data-icon="ID" onclick="selectFolderIcon(this)" style="padding:8px 14px;font-weight:700;">ID</span>
+          <span class="chip" data-icon="★" onclick="selectFolderIcon(this)" style="padding:8px 14px;font-weight:700;">★</span>
+          <span class="chip" data-icon="▲" onclick="selectFolderIcon(this)" style="padding:8px 14px;font-weight:700;">▲</span>
+          <span class="chip" data-icon="◆" onclick="selectFolderIcon(this)" style="padding:8px 14px;font-weight:700;">◆</span>
+          <span class="chip" data-icon="■" onclick="selectFolderIcon(this)" style="padding:8px 14px;font-weight:700;">■</span>
+        </div>
+      </div>
+      <button class="modal-submit" onclick="saveFolder()">CREATE FOLDER</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+const STATE = {
+  notes: [],
+  tasks: [],
+  folders: [],
+  currentFolder: null,
+  currentNote: null,
+  selectedCategory: null,
+  selectedGroup: null,
+  selectedDue: null,
+  selectedFolderIcon: '01',
+  currentView: 'home',
+  taskFilter: 'all',
+};
+
+function loadState() {
+  try {
+    const n = localStorage.getItem('li_notes');
+    const t = localStorage.getItem('li_tasks');
+    const f = localStorage.getItem('li_folders');
+    if (n) STATE.notes = JSON.parse(n);
+    if (t) STATE.tasks = JSON.parse(t);
+    if (f) STATE.folders = JSON.parse(f);
+  } catch(e){}
+}
+function saveState() {
+  try {
+    localStorage.setItem('li_notes', JSON.stringify(STATE.notes));
+    localStorage.setItem('li_tasks', JSON.stringify(STATE.tasks));
+    localStorage.setItem('li_folders', JSON.stringify(STATE.folders));
+  } catch(e){}
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function switchView(name, el) {
+  // hide all views
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  else {
+    const navEl = document.querySelector(`[data-nav="${name}"]`);
+    if (navEl) navEl.classList.add('active');
+  }
+  STATE.currentView = name;
+  if (name === 'notes') renderNotes();
+  if (name === 'todo') renderTasks();
+  if (name === 'home') renderQuickStrip();
+}
+
+// ══════════════════════════════════════════════
+// SLIDERS
+// ══════════════════════════════════════════════
+function initSlider(sliderEl, fillEl, thumbEl, onTrigger, direction='up') {
+  let startY = 0, trackH = 0, active = false, triggered = false;
+
+  function getY(e) {
+    return e.touches ? e.touches[0].clientY : e.clientY;
+  }
+
+  function start(e) {
+    if (document.getElementById('app').dataset.swipe === 'off') return;
+    if (document.querySelector('.modal-overlay.open')) return;
+    active = true; triggered = false;
+    startY = getY(e);
+    trackH = sliderEl.querySelector('.vslider-track').getBoundingClientRect().height;
+    sliderEl.classList.add('dragging');
+    e.preventDefault();
+  }
+
+  function move(e) {
+    if (!active) return;
+    e.preventDefault();
+    const raw = getY(e) - startY;
+    const deltaY = direction === 'down' ? raw : -raw;
+    const progress = Math.max(0, Math.min(1, deltaY / (trackH * 0.8)));
+    fillEl.style.height = (progress * 100) + '%';
+    fillEl.style.opacity = 0.12 + progress * 0.25;
+    const maxTravel = trackH - 72;
+    const travel = progress * maxTravel * (direction === 'down' ? 1 : -1);
+    thumbEl.style.transform = `translateY(${travel}px)`;
+    if (progress >= 1 && !triggered) {
+      triggered = true;
+      if (navigator.vibrate) navigator.vibrate(20);
+      onTrigger();
+    }
+  }
+
+  function end() {
+    if (!active) return;
+    active = false;
+    sliderEl.classList.remove('dragging');
+    fillEl.style.transition = 'height .4s var(--ease-spring), opacity .3s';
+    thumbEl.style.transition = 'transform .4s var(--ease-spring)';
+    fillEl.style.height = '0';
+    fillEl.style.opacity = '0';
+    thumbEl.style.transform = '';
+    setTimeout(() => {
+      fillEl.style.transition = '';
+      thumbEl.style.transition = '';
+    }, 400);
+  }
+
+  // Touch
+  sliderEl.addEventListener('touchstart', start, {passive:false});
+  sliderEl.addEventListener('touchmove', move, {passive:false});
+  sliderEl.addEventListener('touchend', end);
+
+  // Mouse drag
+  sliderEl.addEventListener('mousedown', (e) => { start(e); });
+  document.addEventListener('mousemove', (e) => { move(e); });
+  document.addEventListener('mouseup', () => { end(); });
+
+  // Click the thumb bar to trigger directly
+  thumbEl.style.pointerEvents = 'auto';
+  thumbEl.style.cursor = 'pointer';
+  thumbEl.addEventListener('click', (e) => {
+    if (document.querySelector('.modal-overlay.open')) return;
+    e.stopPropagation();
+    if (navigator.vibrate) navigator.vibrate(20);
+    onTrigger();
+  });
+
+  // Two-finger scroll inside the slider container triggers it
+  let scrollAccum = 0, scrollTimer = null;
+  sliderEl.addEventListener('wheel', (e) => {
+    if (document.querySelector('.modal-overlay.open')) return;
+    e.preventDefault();
+    // direction: up slider = scroll up (deltaY < 0), down slider = scroll down (deltaY > 0)
+    const scrollDir = direction === 'down' ? e.deltaY < 0 : e.deltaY > 0;
+    if (!scrollDir) { scrollAccum = 0; return; }
+    scrollAccum += Math.abs(e.deltaY);
+    // Animate fill proportionally
+    trackH = sliderEl.querySelector('.vslider-track').getBoundingClientRect().height;
+    const threshold = trackH * 2.5;
+    const progress = Math.min(1, scrollAccum / threshold);
+    fillEl.style.height = (progress * 100) + '%';
+    fillEl.style.opacity = 0.12 + progress * 0.25;
+    const maxTravel = trackH - 72;
+    thumbEl.style.transform = `translateY(${progress * maxTravel * (direction === 'down' ? 1 : -1)}px)`;
+    sliderEl.classList.add('dragging');
+    clearTimeout(scrollTimer);
+    if (progress >= 1) {
+      scrollAccum = 0;
+      sliderEl.classList.remove('dragging');
+      fillEl.style.height = '0'; fillEl.style.opacity = '0'; thumbEl.style.transform = '';
+      if (navigator.vibrate) navigator.vibrate(20);
+      onTrigger();
+    } else {
+      scrollTimer = setTimeout(() => {
+        scrollAccum = 0;
+        sliderEl.classList.remove('dragging');
+        fillEl.style.transition = 'height .4s var(--ease-spring), opacity .3s';
+        thumbEl.style.transition = 'transform .4s var(--ease-spring)';
+        fillEl.style.height = '0'; fillEl.style.opacity = '0'; thumbEl.style.transform = '';
+        setTimeout(() => { fillEl.style.transition = ''; thumbEl.style.transition = ''; }, 400);
+      }, 300);
+    }
+  }, {passive: false});
+}
+
+// ══════════════════════════════════════════════
+// HORIZONTAL SLIDER (folder)
+// ══════════════════════════════════════════════
+function initHSlider(sliderEl, fillEl, thumbEl, onTrigger) {
+  let startX = 0, trackW = 0, active = false, triggered = false;
+
+  function getX(e) { return e.touches ? e.touches[0].clientX : e.clientX; }
+
+  function start(e) {
+    if (document.getElementById('app').dataset.swipe === 'off') return;
+    if (document.querySelector('.modal-overlay.open')) return;
+    active = true; triggered = false;
+    startX = getX(e);
+    trackW = sliderEl.querySelector('.hslider-track').getBoundingClientRect().width;
+    sliderEl.classList.add('dragging');
+    e.preventDefault();
+  }
+
+  function move(e) {
+    if (!active) return;
+    e.preventDefault();
+    const deltaX = getX(e) - startX;
+    const progress = Math.max(0, Math.min(1, deltaX / (trackW * 0.75)));
+    fillEl.style.width = (progress * 100) + '%';
+    fillEl.style.opacity = 0.12 + progress * 0.25;
+    const maxTravel = trackW - 72;
+    thumbEl.style.transform = `translateX(${progress * maxTravel}px)`;
+    if (progress >= 1 && !triggered) {
+      triggered = true;
+      if (navigator.vibrate) navigator.vibrate(20);
+      onTrigger();
+    }
+  }
+
+  function end() {
+    if (!active) return;
+    active = false;
+    sliderEl.classList.remove('dragging');
+    fillEl.style.transition = 'width .4s var(--ease-spring), opacity .3s';
+    thumbEl.style.transition = 'transform .4s var(--ease-spring)';
+    fillEl.style.width = '0'; fillEl.style.opacity = '0'; thumbEl.style.transform = '';
+    setTimeout(() => { fillEl.style.transition = ''; thumbEl.style.transition = ''; }, 400);
+  }
+
+  sliderEl.addEventListener('touchstart', start, {passive:false});
+  sliderEl.addEventListener('touchmove', move, {passive:false});
+  sliderEl.addEventListener('touchend', end);
+  sliderEl.addEventListener('mousedown', e => { start(e); });
+  document.addEventListener('mousemove', e => { move(e); });
+  document.addEventListener('mouseup', () => { end(); });
+
+  // Click thumb to trigger
+  thumbEl.addEventListener('click', e => {
+    if (document.querySelector('.modal-overlay.open')) return;
+    e.stopPropagation();
+    if (navigator.vibrate) navigator.vibrate(20);
+    onTrigger();
+  });
+
+  // Horizontal two-finger swipe on desktop trackpad triggers (swipe right)
+  let scrollAccum = 0, scrollTimer = null;
+  sliderEl.addEventListener('wheel', e => {
+    if (document.querySelector('.modal-overlay.open')) return;
+    e.preventDefault();
+    // Only react to horizontal swipe (deltaX > 0 = swipe right)
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0;
+    if (delta >= 0) { scrollAccum = 0; return; }
+    scrollAccum += Math.abs(delta);
+    trackW = sliderEl.querySelector('.hslider-track').getBoundingClientRect().width;
+    const threshold = trackW * 1.8;
+    const progress = Math.min(1, scrollAccum / threshold);
+    fillEl.style.width = (progress * 100) + '%';
+    fillEl.style.opacity = 0.15 + progress * 0.3;
+    thumbEl.style.transform = `translateX(${progress * (trackW - 72)}px)`;
+    sliderEl.classList.add('dragging');
+    clearTimeout(scrollTimer);
+    if (progress >= 1) {
+      scrollAccum = 0;
+      sliderEl.classList.remove('dragging');
+      fillEl.style.width = '0'; fillEl.style.opacity = '0'; thumbEl.style.transform = '';
+      if (navigator.vibrate) navigator.vibrate(20);
+      onTrigger();
+    } else {
+      scrollTimer = setTimeout(() => {
+        scrollAccum = 0;
+        sliderEl.classList.remove('dragging');
+        fillEl.style.transition = 'width .4s var(--ease-spring), opacity .3s';
+        thumbEl.style.transition = 'transform .4s var(--ease-spring)';
+        fillEl.style.width = '0'; fillEl.style.opacity = '0'; thumbEl.style.transform = '';
+        setTimeout(() => { fillEl.style.transition = ''; thumbEl.style.transition = ''; }, 400);
+      }, 300);
+    }
+  }, {passive: false});
+}
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+  if (id === 'taskModal') window._editingTaskId = null;
+}
+
+function openNoteModal() {
+  // reset
+  document.getElementById('noteTitle').value = '';
+  document.getElementById('noteContent').value = '';
+  document.getElementById('noteNewCategory').value = '';
+  STATE.selectedCategory = null;
+  renderCategoryChips();
+  openModal('noteModal');
+  setTimeout(() => document.getElementById('noteTitle').focus(), 350);
+}
+
+function openTaskModal() {
+  document.getElementById('taskText').value = '';
+  document.getElementById('taskNewGroup').value = '';
+  STATE.selectedGroup = null;
+  STATE.selectedDue = null;
+  document.querySelectorAll('.due-opt').forEach(o => o.classList.remove('selected'));
+  renderGroupChips();
+  // Update modal title for edit vs new
+  document.querySelector('#taskModal .modal-title').textContent =
+    window._editingTaskId ? 'EDIT TASK' : '+ ADD TASK';
+  openModal('taskModal');
+  setTimeout(() => document.getElementById('taskText').focus(), 350);
+}
+
+function openNewFolderModal() {
+  document.getElementById('folderName').value = '';
+  STATE.selectedFolderIcon = '01';
+  document.querySelectorAll('#folderIconChips .chip').forEach(c => c.classList.remove('selected'));
+  openModal('newFolderModal');
+  setTimeout(() => document.getElementById('folderName').focus(), 350);
+}
+
+// ══════════════════════════════════════════════
+// CATEGORIES / GROUPS
+// ══════════════════════════════════════════════
+function getCategories() {
+  const cats = new Set();
+  STATE.notes.forEach(n => { if (n.category) cats.add(n.category); });
+  STATE.folders.forEach(f => cats.add(f.name));
+  return [...cats];
+}
+function getGroups() {
+  const grps = new Set(['WORK','PERSONAL','QUICK']);
+  STATE.tasks.forEach(t => { if (t.group) grps.add(t.group.toUpperCase()); });
+  return [...grps];
+}
+
+function renderCategoryChips() {
+  const container = document.getElementById('noteCategoryChips');
+  const cats = getCategories();
+  container.innerHTML = cats.map(c => `
+    <span class="chip note-chip ${STATE.selectedCategory === c ? 'selected' : ''}"
+      onclick="selectCategory('${c}',this)">${c}</span>
+  `).join('');
+  if (!cats.length) container.innerHTML = '<span style="font-family:var(--mono);font-size:10px;color:var(--text3);">Type to add...</span>';
+}
+
+function selectCategory(name, el) {
+  STATE.selectedCategory = STATE.selectedCategory === name ? null : name;
+  document.querySelectorAll('#noteCategoryChips .chip').forEach(c => {
+    c.classList.toggle('selected', c.textContent === name && STATE.selectedCategory === name);
+  });
+}
+
+function renderGroupChips() {
+  const container = document.getElementById('taskGroupChips');
+  const grps = getGroups();
+  container.innerHTML = grps.map(g => `
+    <span class="chip task-chip ${STATE.selectedGroup === g ? 'selected' : ''}"
+      onclick="selectGroup('${g}',this)">${g}</span>
+  `).join('');
+}
+function selectGroup(name, el) {
+  STATE.selectedGroup = STATE.selectedGroup === name ? null : name;
+  document.querySelectorAll('#taskGroupChips .chip').forEach(c => {
+    c.classList.toggle('selected', c.textContent === name && STATE.selectedGroup === name);
+  });
+}
+
+// ══════════════════════════════════════════════
+// DUE DATE
+// ══════════════════════════════════════════════
+function selectDue(el) {
+  document.querySelectorAll('.due-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  STATE.selectedDue = el.dataset.due;
+}
+
+function computeDueDate(key) {
+  const now = new Date();
+  if (key === '10min') return new Date(now.getTime() + 10*60*1000);
+  if (key === '30min') return new Date(now.getTime() + 30*60*1000);
+  if (key === '1hour') return new Date(now.getTime() + 60*60*1000);
+  if (key === 'today') {
+    const d = new Date(now); d.setHours(23,59,0,0); return d;
+  }
+  if (key === 'week') {
+    const d = new Date(now);
+    const day = d.getDay(); // 0=Sun,1=Mon...5=Fri
+    const daysToFri = (5 - day + 7) % 7 || 7;
+    d.setDate(d.getDate() + daysToFri);
+    d.setHours(13,0,0,0);
+    return d;
+  }
+  return null;
+}
+
+function dueLabel(task) {
+  if (!task.dueDate) return '';
+  const due = new Date(task.dueDate);
+  const now = new Date();
+  const diff = due - now;
+  if (diff < 0) return 'OVERDUE';
+  const mins = Math.round(diff / 60000);
+  if (mins < 60) return `${mins}M LEFT`;
+  const hrs = Math.round(diff / 3600000);
+  if (hrs < 24) return `${hrs}H LEFT`;
+  return due.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+}
+
+function dueClass(task) {
+  if (!task.dueDate) return 'due-normal';
+  const due = new Date(task.dueDate);
+  const diff = due - new Date();
+  if (diff < 0) return 'due-urgent';
+  if (diff < 35*60*1000) return 'due-urgent';
+  if (diff < 70*60*1000) return 'due-soon';
+  const endOfDay = new Date(); endOfDay.setHours(23,59,0,0);
+  if (due <= endOfDay) return 'due-today';
+  return 'due-week';
+}
+
+// ══════════════════════════════════════════════
+// SAVE NOTE
+// ══════════════════════════════════════════════
+function saveNote() {
+  const title = document.getElementById('noteTitle').value.trim();
+  const content = document.getElementById('noteContent').value.trim();
+  const newCat = document.getElementById('noteNewCategory').value.trim();
+  const category = newCat || STATE.selectedCategory || '';
+
+  if (!content && !title) { showToast('ADD SOME CONTENT'); return; }
+
+  // auto-create folder if new category
+  if (category && !STATE.folders.find(f => f.name === category)) {
+    STATE.folders.push({ id: Date.now()+'f', name: category, icon: '01' });
+  }
+
+  STATE.notes.unshift({
+    id: Date.now()+'',
+    title: title || 'Untitled',
+    content,
+    category,
+    createdAt: new Date().toISOString(),
+  });
+  saveState();
+  closeModal('noteModal');
+  showToast('NOTE SAVED');
+  renderQuickStrip();
+}
+
+// ══════════════════════════════════════════════
+// SAVE TASK
+// ══════════════════════════════════════════════
+function saveTask() {
+  const text = document.getElementById('taskText').value.trim();
+  const newGroup = document.getElementById('taskNewGroup').value.trim();
+  const group = (newGroup || STATE.selectedGroup || '').toUpperCase();
+  if (!text) { showToast('ADD A TASK'); return; }
+
+  const dueDate = STATE.selectedDue ? computeDueDate(STATE.selectedDue) : null;
+
+  if (window._editingTaskId) {
+    // Edit existing
+    const t = STATE.tasks.find(t => t.id === window._editingTaskId);
+    if (t) {
+      t.text = text;
+      t.group = group;
+      t.dueKey = STATE.selectedDue;
+      t.dueDate = dueDate ? dueDate.toISOString() : null;
+    }
+    window._editingTaskId = null;
+    saveState();
+    closeModal('taskModal');
+    showToast('TASK UPDATED');
+    renderTasks();
+    renderQuickStrip();
+    return;
+  }
+
+  STATE.tasks.unshift({
+    id: Date.now()+'',
+    text,
+    group,
+    dueKey: STATE.selectedDue,
+    dueDate: dueDate ? dueDate.toISOString() : null,
+    done: false,
+    createdAt: new Date().toISOString(),
+  });
+  saveState();
+  closeModal('taskModal');
+  showToast('TASK ADDED');
+  renderQuickStrip();
+  if (STATE.currentView === 'todo') renderTasks();
+}
+
+// ══════════════════════════════════════════════
+// SAVE FOLDER
+// ══════════════════════════════════════════════
+function saveFolder() {
+  const name = document.getElementById('folderName').value.trim();
+  if (!name) { showToast('NAME YOUR FOLDER'); return; }
+  STATE.folders.push({ id: Date.now()+'f', name, icon: STATE.selectedFolderIcon });
+  saveState();
+  closeModal('newFolderModal');
+  showToast('FOLDER CREATED');
+  renderNotes();
+}
+function selectFolderIcon(el) {
+  document.querySelectorAll('#folderIconChips .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  STATE.selectedFolderIcon = el.dataset.icon;
+}
+
+// ══════════════════════════════════════════════
+// RENDER NOTES
+// ══════════════════════════════════════════════
+function renderNotes() {
+  renderFolderGrid();
+  renderAllNotes();
+}
+
+function renderFolderGrid() {
+  const grid = document.getElementById('folderGrid');
+  let html = '';
+  STATE.folders.forEach(f => {
+    const count = STATE.notes.filter(n => n.category === f.name).length;
+    html += `<div class="folder-card" onclick="openFolder('${f.id}')">
+      <span class="folder-card-icon">${f.icon}</span>
+      <div class="folder-card-name">${f.name}</div>
+      <div class="folder-card-count">${count} NOTE${count !== 1 ? 'S' : ''}</div>
+    </div>`;
+  });
+  html += `<div class="folder-card new-folder" onclick="openNewFolderModal()">
+    <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>NEW FOLDER</span>
+  </div>`;
+  grid.innerHTML = html;
+}
+
+function renderAllNotes() {
+  const list = document.getElementById('allNotesList');
+  if (!STATE.notes.length) {
+    list.innerHTML = '<div class="note-empty">NO NOTES YET<br>SLIDE UP ON THE LEFT</div>'; return;
+  }
+  list.innerHTML = STATE.notes.map(n => noteCardHTML(n)).join('');
+  list.querySelectorAll('.note-swipe-wrapper').forEach(initNoteSwipe);
+}
+
+function noteCardHTML(n) {
+  return `
+  <div class="note-swipe-wrapper" id="wrap-${n.id}">
+    <div class="note-actions">
+      <button class="note-action-btn edit" onclick="event.stopPropagation();openNoteDetail('${n.id}');closeNoteSwipe('${n.id}')">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        EDIT
+      </button>
+      <button class="note-action-btn duplicate" onclick="event.stopPropagation();duplicateNote('${n.id}')">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        COPY
+      </button>
+      <button class="note-action-btn delete" onclick="event.stopPropagation();deleteNoteById('${n.id}')">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        DELETE
+      </button>
+    </div>
+    <div class="note-card" id="card-${n.id}" onclick="openNoteDetail('${n.id}')">
+      <div class="note-card-header">
+        <span class="note-card-title">${n.title}</span>
+        ${n.category ? `<span class="note-card-cat">${n.category}</span>` : ''}
+      </div>
+      ${n.content ? `<div class="note-card-preview">${n.content}</div>` : ''}
+      <div class="note-card-meta">${formatDate(n.createdAt)}</div>
+    </div>
+  </div>`;
+}
+
+function openFolder(folderId) {
+  const folder = STATE.folders.find(f => f.id === folderId);
+  if (!folder) return;
+  STATE.currentFolder = folder;
+  document.getElementById('folderDetailName').textContent = folder.name;
+  const notes = STATE.notes.filter(n => n.category === folder.name);
+  const list = document.getElementById('folderNotesList');
+  if (!notes.length) {
+    list.innerHTML = '<div class="note-empty">NO NOTES IN THIS FOLDER</div>';
+  } else {
+    list.innerHTML = notes.map(n => noteCardHTML(n)).join('');
+    list.querySelectorAll('.note-swipe-wrapper').forEach(initNoteSwipe);
+  }
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-folder').classList.add('active');
+}
+
+function closeFolder() {
+  STATE.currentFolder = null;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-notes').classList.add('active');
+  // keep nav highlight
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', i.dataset.nav === 'notes'));
+}
+
+function openNoteDetail(noteId) {
+  const note = STATE.notes.find(n => n.id === noteId);
+  if (!note) return;
+  STATE.currentNote = note;
+  // Close any open swipe
+  closeAllNoteSwipes();
+  // Populate editor
+  const titleEl = document.getElementById('noteEditorTitle');
+  const bodyEl = document.getElementById('noteEditorBody');
+  titleEl.value = note.title === 'Untitled' ? '' : note.title;
+  bodyEl.value = note.content || '';
+  autoResizeTitle(titleEl);
+  const catEl = document.getElementById('noteEditorCat');
+  catEl.textContent = note.category || '';
+  catEl.style.display = note.category ? '' : 'none';
+  document.getElementById('noteEditorDate').textContent = formatDate(note.createdAt);
+  document.getElementById('noteEditorSavedLabel').style.opacity = '0';
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-note-detail').classList.add('active');
+}
+
+function noteEditorChanged() {
+  if (!STATE.currentNote) return;
+  const title = document.getElementById('noteEditorTitle').value.trim() || 'Untitled';
+  const content = document.getElementById('noteEditorBody').value;
+  STATE.currentNote.title = title;
+  STATE.currentNote.content = content;
+  saveState();
+  // Flash SAVED
+  const lbl = document.getElementById('noteEditorSavedLabel');
+  lbl.style.opacity = '1';
+  clearTimeout(window._noteSaveTimer);
+  window._noteSaveTimer = setTimeout(() => { lbl.style.opacity = '0'; }, 1200);
+}
+
+function autoResizeTitle(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+function closeNoteDetail() {
+  // Auto-save on close
+  if (STATE.currentNote) {
+    const title = document.getElementById('noteEditorTitle').value.trim() || 'Untitled';
+    const content = document.getElementById('noteEditorBody').value;
+    STATE.currentNote.title = title;
+    STATE.currentNote.content = content;
+    saveState();
+    renderNotes();
+  }
+  if (STATE.currentFolder) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-folder').classList.add('active');
+    openFolder(STATE.currentFolder);
+  } else {
+    switchView('notes');
+  }
+}
+
+function deleteCurrentNote() {
+  if (!STATE.currentNote) return;
+  if (!confirm('Delete this note?')) return;
+  STATE.notes = STATE.notes.filter(n => n.id !== STATE.currentNote.id);
+  saveState();
+  showToast('NOTE DELETED');
+  STATE.currentNote = null;
+  if (STATE.currentFolder) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-folder').classList.add('active');
+    openFolder(STATE.currentFolder);
+  } else {
+    switchView('notes');
+  }
+}
+
+function deleteNoteById(id) {
+  if (!confirm('Delete this note?')) return;
+  STATE.notes = STATE.notes.filter(n => n.id !== id);
+  saveState();
+  showToast('NOTE DELETED');
+  renderNotes();
+}
+
+function duplicateNote(id) {
+  const n = STATE.notes.find(n => n.id === id);
+  if (!n) return;
+  STATE.notes.unshift({
+    id: Date.now()+'',
+    title: n.title + ' (copy)',
+    content: n.content,
+    category: n.category,
+    createdAt: new Date().toISOString(),
+  });
+  saveState();
+  showToast('NOTE DUPLICATED');
+  renderNotes();
+  closeAllNoteSwipes();
+}
+
+// ── SWIPE REVEAL LOGIC ──
+let _activeSwipe = null;
+function initNoteSwipe(wrapper) {
+  const card = wrapper.querySelector('.note-card');
+  let startX = 0, startY = 0, dragging = false, revealed = false;
+  const REVEAL_W = 216;
+
+  function onStart(e) {
+    if (e.touches) { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }
+    else { startX = e.clientX; startY = e.clientY; }
+    dragging = true;
+  }
+  function onMove(e) {
+    if (!dragging) return;
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    const dx = cx - startX;
+    const dy = cy - startY;
+    // Only horizontal swipe
+    if (!revealed && Math.abs(dy) > Math.abs(dx) + 8) { dragging = false; return; }
+    e.preventDefault();
+    const base = revealed ? -REVEAL_W : 0;
+    const tx = Math.min(0, Math.max(-REVEAL_W, base + dx));
+    card.style.transition = 'none';
+    card.style.transform = `translateX(${tx}px)`;
+    wrapper.querySelector('.note-actions').style.opacity = Math.abs(tx) / REVEAL_W;
+    wrapper.querySelector('.note-actions').style.pointerEvents = 'none';
+  }
+  function onEnd(e) {
+    if (!dragging) return;
+    dragging = false;
+    const cx = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+    const dx = cx - startX;
+    const base = revealed ? -REVEAL_W : 0;
+    const final = base + dx;
+    card.style.transition = '';
+    if (final < -REVEAL_W / 2) {
+      // reveal
+      if (_activeSwipe && _activeSwipe !== wrapper) closeAllNoteSwipes();
+      _activeSwipe = wrapper;
+      revealed = true;
+      wrapper.classList.add('revealed');
+      card.style.transform = `translateX(-${REVEAL_W}px)`;
+      wrapper.querySelector('.note-actions').style.opacity = '1';
+      wrapper.querySelector('.note-actions').style.pointerEvents = 'auto';
+    } else {
+      // close
+      revealed = false;
+      wrapper.classList.remove('revealed');
+      card.style.transform = '';
+      wrapper.querySelector('.note-actions').style.opacity = '0';
+      wrapper.querySelector('.note-actions').style.pointerEvents = 'none';
+      if (_activeSwipe === wrapper) _activeSwipe = null;
+    }
+  }
+  card.addEventListener('touchstart', onStart, {passive:true});
+  card.addEventListener('touchmove', onMove, {passive:false});
+  card.addEventListener('touchend', onEnd);
+  card.addEventListener('mousedown', onStart);
+  document.addEventListener('mousemove', e => { if(dragging) onMove(e); });
+  document.addEventListener('mouseup', e => { if(dragging) onEnd(e); });
+  // Store ref for programmatic close
+  wrapper._closeSwipe = () => {
+    revealed = false;
+    wrapper.classList.remove('revealed');
+    card.style.transform = '';
+    wrapper.querySelector('.note-actions').style.opacity = '0';
+    wrapper.querySelector('.note-actions').style.pointerEvents = 'none';
+  };
+}
+
+function closeNoteSwipe(id) {
+  const w = document.getElementById('wrap-'+id);
+  if (w && w._closeSwipe) w._closeSwipe();
+}
+function closeAllNoteSwipes() {
+  document.querySelectorAll('.note-swipe-wrapper.revealed').forEach(w => {
+    if (w._closeSwipe) w._closeSwipe();
+  });
+  _activeSwipe = null;
+}
+
+// Close swipe when tapping elsewhere
+document.addEventListener('click', e => {
+  if (!e.target.closest('.note-swipe-wrapper')) closeAllNoteSwipes();
+});
+
+// ══════════════════════════════════════════════
+// RENDER TASKS
+// ══════════════════════════════════════════════
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  let tasks = [...STATE.tasks];
+  const f = STATE.taskFilter;
+  if (f === 'urgent') {
+    tasks = tasks.filter(t => !t.done && t.dueDate && (new Date(t.dueDate) - new Date()) < 70*60*1000);
+  } else if (f === 'today') {
+    const eod = new Date(); eod.setHours(23,59,59,999);
+    tasks = tasks.filter(t => !t.done && t.dueDate && new Date(t.dueDate) <= eod);
+  } else if (f === 'week') {
+    const nextMon = new Date(); nextMon.setDate(nextMon.getDate() + 7);
+    tasks = tasks.filter(t => !t.done && (!t.dueDate || new Date(t.dueDate) <= nextMon));
+  } else if (f === 'done') {
+    tasks = tasks.filter(t => t.done);
+  } else {
+    tasks = tasks.filter(t => !t.done);
+    tasks.sort((a,b) => {
+      if (!a.dueDate && !b.dueDate) return 0;
+      if (!a.dueDate) return 1;
+      if (!b.dueDate) return -1;
+      return new Date(a.dueDate) - new Date(b.dueDate);
+    });
+  }
+  if (!tasks.length) {
+    list.innerHTML = '<div class="task-empty">DOUBLE-CLICK TO ADD A TASK</div>';
+  } else {
+    list.innerHTML = tasks.map(t => `
+      <div class="task-item ${t.done ? 'done' : ''}" id="task-${t.id}" ondblclick="openEditTask('${t.id}')">
+        <div class="task-check" onclick="event.stopPropagation();toggleTask('${t.id}')">
+          ${t.done ? `<svg width="10" height="10" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ''}
+        </div>
+        <div class="task-content">
+          <div class="task-text">${t.text}</div>
+          <div class="task-meta">
+            ${t.group ? `<span class="task-group">${t.group}</span>` : ''}
+            ${t.dueDate ? `<span class="task-due"><span class="due-dot ${dueClass(t)}"></span>${dueLabel(t)}</span>` : ''}
+          </div>
+        </div>
+        <button onclick="event.stopPropagation();deleteTask('${t.id}')" style="background:none;border:none;cursor:pointer;padding:4px;color:var(--text3);opacity:.5;transition:.15s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.5">
+          <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    `).join('');
+  }
+
+  // Double-click on the list background (not on a task item) to inline-add
+  list.ondblclick = (e) => {
+    if (e.target.closest('.task-item') || e.target.closest('.task-inline-row')) return;
+    spawnInlineTask();
+  };
+}
+
+function spawnInlineTask() {
+  const list = document.getElementById('taskList');
+  // Don't spawn if one already exists
+  if (list.querySelector('.task-inline-row')) return;
+
+  const row = document.createElement('div');
+  row.className = 'task-inline-row';
+  row.innerHTML = `
+    <div class="task-inline-check"></div>
+    <input class="task-inline-input" id="inlineTaskInput" type="text" placeholder="What needs doing?" autocomplete="off">
+    <span class="task-inline-hint">↵ ADD</span>
+  `;
+
+  // Insert at top of list
+  list.insertBefore(row, list.firstChild);
+  const input = row.querySelector('#inlineTaskInput');
+  input.focus();
+
+  function commit() {
+    const text = input.value.trim();
+    row.remove();
+    if (!text) return;
+    const dueDate = computeDueDate('1hour');
+    STATE.tasks.unshift({
+      id: Date.now()+'',
+      text,
+      group: '',
+      dueKey: '1hour',
+      dueDate: dueDate.toISOString(),
+      done: false,
+      createdAt: new Date().toISOString(),
+    });
+    saveState();
+    renderTasks();
+    renderQuickStrip();
+    showToast('TASK ADDED — 1HR');
+  }
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); commit(); }
+    if (e.key === 'Escape') { row.remove(); }
+  });
+
+  // Click outside dismisses
+  setTimeout(() => {
+    document.addEventListener('click', function outside(e) {
+      if (!row.contains(e.target)) { commit(); document.removeEventListener('click', outside); }
+    });
+  }, 100);
+}
+
+function openEditTask(id) {
+  const t = STATE.tasks.find(t => t.id === id);
+  if (!t) return;
+  window._editingTaskId = id;
+  // Pre-fill the task modal with existing values
+  document.getElementById('taskText').value = t.text;
+  document.getElementById('taskNewGroup').value = '';
+  STATE.selectedGroup = t.group || null;
+  STATE.selectedDue = t.dueKey || null;
+  renderGroupChips();
+  if (t.group) {
+    document.querySelectorAll('#taskGroupChips .chip').forEach(c => {
+      c.classList.toggle('selected', c.textContent === t.group);
+    });
+  }
+  document.querySelectorAll('.due-opt').forEach(o => {
+    o.classList.toggle('selected', o.dataset.due === t.dueKey);
+  });
+  document.querySelector('#taskModal .modal-title').textContent = 'EDIT TASK';
+  openModal('taskModal');
+  setTimeout(() => document.getElementById('taskText').focus(), 350);
+}
+
+function toggleTask(id) {
+  const t = STATE.tasks.find(t => t.id === id);
+  if (t) { t.done = !t.done; saveState(); renderTasks(); renderQuickStrip(); }
+}
+function deleteTask(id) {
+  STATE.tasks = STATE.tasks.filter(t => t.id !== id);
+  saveState(); renderTasks(); renderQuickStrip();
+}
+function filterTasks(el, f) {
+  STATE.taskFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+  renderTasks();
+}
+
+// ══════════════════════════════════════════════
+// QUICK STRIP
+// ══════════════════════════════════════════════
+function renderQuickStrip() {
+  const strip = document.getElementById('quickStrip');
+  const active = STATE.tasks.filter(t => !t.done);
+  document.getElementById('taskCount').textContent = active.length;
+  if (!active.length) {
+    strip.innerHTML = '<span class="strip-empty">NO ACTIVE TASKS</span>';
+    return;
+  }
+  // sort by urgency
+  active.sort((a,b) => {
+    if (!a.dueDate && !b.dueDate) return 0;
+    if (!a.dueDate) return 1;
+    if (!b.dueDate) return -1;
+    return new Date(a.dueDate) - new Date(b.dueDate);
+  });
+  strip.innerHTML = active.slice(0,8).map(t => `
+    <div class="strip-task" onclick="switchView('todo', document.querySelector('[data-nav=todo]'))">
+      <span class="strip-task-dot ${dueClass(t)}"></span>
+      <span class="strip-task-text">${t.text}</span>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+// THEME
+// ══════════════════════════════════════════════
+function toggleTheme() {
+  const app = document.getElementById('app');
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const nowDark = isLight;
+  document.documentElement.setAttribute('data-theme', nowDark ? 'dark' : 'light');
+  const tog = document.getElementById('settingThemeToggle');
+  if (tog) tog.checked = !nowDark;
+  document.getElementById('settingThemeDesc').textContent = nowDark ? 'Dark Mode' : 'Light Mode';
+}
+function settingsToggleTheme(el) {
+  document.documentElement.setAttribute('data-theme', el.checked ? 'light' : 'dark');
+  document.getElementById('settingThemeDesc').textContent = el.checked ? 'Light Mode' : 'Dark Mode';
+}
+
+// ══════════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════════
+function setView(v, el) {
+  document.documentElement.setAttribute('data-view', v);
+  document.querySelectorAll('.view-card').forEach(c => c.classList.toggle('selected', c.dataset.v === v));
+}
+function setDensity(d, el) {
+  document.documentElement.setAttribute('data-density', d);
+  document.querySelectorAll('.density-card').forEach(c => c.classList.toggle('selected', c.dataset.d === d));
+}
+function toggleSwipeMode(el) {
+  document.getElementById('app').dataset.swipe = el.checked ? 'on' : 'off';
+}
+
+// FONTS
+const FONTS = [
+  { name:'-apple-system', label:'SF PRO', style:"font-family:-apple-system,'SF Pro Display',BlinkMacSystemFont,sans-serif;" },
+  { name:'IBM Plex Mono', label:'MONO', style:"font-family:'IBM Plex Mono',monospace;" },
+  { name:'Archivo', label:'ARCHIVO', style:"font-family:'Archivo',sans-serif;" },
+  { name:'DM Sans', label:'DM SANS', style:"font-family:'DM Sans',sans-serif;" },
+  { name:'Space Grotesk', label:'SPACE', style:"font-family:'Space Grotesk',sans-serif;" },
+  { name:'Inter', label:'INTER', style:"font-family:'Inter',sans-serif;" },
+];
+function buildFonts() {
+  const cont = document.getElementById('fontOptions');
+  cont.innerHTML = FONTS.map((f,i) => `
+    <div class="font-option ${i===0?'selected':''}" onclick="setFont('${f.name}',this)">
+      <div>
+        <span class="font-option-name" style="${f.style}">343 Locked In</span>
+        <span class="font-option-sub" style="${f.style}">Notes &amp; Tasks</span>
+      </div>
+      <span class="font-option-label">${f.label}</span>
+    </div>
+  `).join('');
+}
+function setFont(name, el) {
+  const systemFonts = ['-apple-system'];
+  const val = systemFonts.includes(name)
+    ? `${name},'SF Pro Display',BlinkMacSystemFont,sans-serif`
+    : `'${name}',sans-serif`;
+  // Apply to ALL font variables so every element on the page updates
+  document.documentElement.style.setProperty('--font', val);
+  document.documentElement.style.setProperty('--mono', val);
+  document.body.style.fontFamily = val;
+  document.querySelectorAll('.font-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// COLORS
+const ACCENT_COLORS = ['#1A56DB','#E55733','#FF2D55','#FF9500','#30D158','#0A84FF','#BF5AF2','#FFD60A'];
+const COMP_COLORS   = ['#00C9A7','#1AC7FF','#00D4AA','#FF6B6B','#A78BFA','#F59E0B','#34D399','#E879F9'];
+function buildSwatches() {
+  const c1 = document.getElementById('colorSwatches');
+  const c2 = document.getElementById('colorSwatches2');
+  c1.innerHTML = ACCENT_COLORS.map((c,i) => `
+    <div class="swatch ${i===0?'selected':''}" style="background:${c};" onclick="setAccent('${c}',this)"></div>
+  `).join('');
+  c2.innerHTML = COMP_COLORS.map((c,i) => `
+    <div class="swatch ${i===0?'selected':''}" style="background:${c};" onclick="setComp('${c}',this)" data-comp></div>
+  `).join('');
+}
+function setAccent(c, el) {
+  const r = hexToRgb(c);
+  document.documentElement.style.setProperty('--c1', c);
+  document.documentElement.style.setProperty('--c1-rgb', r);
+  document.documentElement.style.setProperty('--c1-l', lighten(c));
+  document.documentElement.style.setProperty('--c1-d', `rgba(${r},.12)`);
+  document.documentElement.style.setProperty('--c1-glow', `rgba(${r},.18)`);
+  document.querySelectorAll('#colorSwatches .swatch').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function setComp(c, el) {
+  const r = hexToRgb(c);
+  document.documentElement.style.setProperty('--c2', c);
+  document.documentElement.style.setProperty('--c2-rgb', r);
+  document.documentElement.style.setProperty('--c2-d', `rgba(${r},.12)`);
+  document.querySelectorAll('[data-comp]').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+function lighten(hex) {
+  const r = Math.min(255, parseInt(hex.slice(1,3),16)+30);
+  const g = Math.min(255, parseInt(hex.slice(3,5),16)+30);
+  const b = Math.min(255, parseInt(hex.slice(5,7),16)+30);
+  return `rgb(${r},${g},${b})`;
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function clearAllData() {
+  if (!confirm('Clear ALL notes and tasks? This cannot be undone.')) return;
+  STATE.notes = []; STATE.tasks = []; STATE.folders = [];
+  saveState(); showToast('DATA CLEARED');
+  renderNotes(); renderTasks(); renderQuickStrip();
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) closeModal(this.id);
+  });
+});
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+function init() {
+  loadState();
+  buildFonts();
+  buildSwatches();
+  renderQuickStrip();
+  renderFolderGrid();
+
+  // Init note slider
+  initSlider(
+    document.getElementById('noteSlider'),
+    document.getElementById('noteFill'),
+    document.getElementById('noteThumb'),
+    openNoteModal
+  );
+
+  // Init task slider
+  initSlider(
+    document.getElementById('taskSlider'),
+    document.getElementById('taskFill'),
+    document.getElementById('taskThumb'),
+    openTaskModal,
+    'down'
+  );
+
+  // Init folder slider (horizontal)
+  initHSlider(
+    document.getElementById('folderSlider'),
+    document.getElementById('folderFill'),
+    document.getElementById('folderThumb'),
+    openNewFolderModal
+  );
+
+  // ── NOTE FORM: Enter navigates title → content → newCategory → save ──
+  document.getElementById('noteTitle').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('noteContent').focus(); }
+  });
+  document.getElementById('noteContent').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('noteNewCategory').focus(); }
+  });
+  document.getElementById('noteNewCategory').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); saveNote(); }
+  });
+
+  // ── TASK FORM: Enter in taskText defaults to 30min and saves ──
+  document.getElementById('taskText').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      // Auto-select 30min if nothing chosen
+      if (!STATE.selectedDue) {
+        const opt = document.querySelector('.due-opt[data-due="30min"]');
+        if (opt) selectDue(opt);
+      }
+      saveTask();
+    }
+  });
+  document.getElementById('taskNewGroup').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); saveTask(); }
+  });
+  document.getElementById('folderName').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); saveFolder(); }
+  });
+}
+init();
+</script>
+</body>
+</html>
